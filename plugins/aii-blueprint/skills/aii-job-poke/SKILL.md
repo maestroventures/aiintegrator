@@ -6,7 +6,7 @@ description: >
   NO schedule — it asks the tenant's queue what is due, claims ONE job, does it with the whole run's
   time, beats, and stops. Identical text on every platform.
   Install once per platform; never edit again.
-  Installed AI Integrator Blueprint plugin version: 0.9.72.
+  Installed AI Integrator Blueprint plugin version: 0.9.73.
 ---
 
 # Job Poke — install this once per AI platform, then forget it
@@ -263,6 +263,11 @@ except the numbers on your one line (3 below).
    - `source`: `self`, because you read it yourself.
    - `window_used_pct` and `window_resets_at` from the 5-hour window; `weekly_used_pct` and
      `weekly_resets_at` from the week.
+   - `note` *(v2.6, 2026-12-17, #3386)*: **every run that posts no `window_used_pct`, say why in one short
+     sentence** - for example `the event carried no 5-hour window` or `the 5-hour window did not parse`.
+     A reading with no 5-hour window and no note cannot be told from an account that has none (ruled
+     2026-12-16: every account reports its meters on every run, and silence means ask a person). Never put
+     a number in the note.
 
    **No event, a command that failed or timed out, or a number that does not parse: post `source`
    `none` with no percents and no times.** Never invent a number, never estimate one, and never carry
