@@ -6,7 +6,7 @@ description: >
   NO schedule — it asks the tenant's queue what is due, claims ONE job, does it with the whole run's
   time, beats, and stops. Identical text on every platform.
   Install once per platform; never edit again.
-  Installed AI Integrator Blueprint plugin version: 0.9.73.
+  Installed AI Integrator Blueprint plugin version: 0.9.74.
 ---
 
 # Job Poke — install this once per AI platform, then forget it
@@ -252,6 +252,15 @@ except the numbers on your one line (3 below).
    `resetsAt`, in epoch seconds. The used percent is utilization × 100, rounded to a whole number; the
    reset time is resetsAt as an ISO time in UTC.
 
+   **Read two facts off the same meter while you are there** *(v2.7, 2026-12-25, #4597)*: the name of the plan,
+   and whether usage credits are on. Take each one only where the meter shows it to you now:
+   - in the event above, `rate_limit_info.overageEnabled` says whether usage credits are on. It is often not
+     there, and then the event did not show it. The event names no plan.
+   - in a session whose app has a usage tool of its own, `plan.plan` is the plan's name and
+     `plan.extraUsage.enabled` says whether usage credits are on.
+   - the day the plan renews counts only if a meter shows that day by name. The time an allowance resets is
+     not the day the plan renews.
+
    Another AI platform reads its own meter its own way. A platform with no meter you can read, or a run
    with no shell, reads nothing: that is source `none`.
 
@@ -268,6 +277,14 @@ except the numbers on your one line (3 below).
      A reading with no 5-hour window and no note cannot be told from an account that has none (ruled
      2026-12-16: every account reports its meters on every run, and silence means ask a person). Never put
      a number in the note.
+   - `account_facts` *(v2.7, 2026-12-25, #4597)*: one object holding only what the meter showed you just now:
+     `plan` (its name, as the meter writes it), `usage_credits_on` (`true` or `false`) and `plan_renews_at` (a day,
+     `YYYY-MM-DD`). Leave out every name the meter did not show. Never send a null, a guess or a value from an
+     earlier run. When it showed none of them, leave `account_facts` out.
+   - **Say in the `note` which of the two the meter did not show**, in these words: `not shown: plan, usage credits`,
+     or `not shown: plan`, or `not shown: usage credits`. Put it last, after any other reason, for example
+     `the event carried no 5-hour window; not shown: plan`. A reading that neither sends a fact nor says it was
+     not shown reads as a check-in that broke, and the account check goes red by name.
 
    **No event, a command that failed or timed out, or a number that does not parse: post `source`
    `none` with no percents and no times.** Never invent a number, never estimate one, and never carry
